@@ -34,6 +34,7 @@ This laboratory focuses on **component-based architecture**, **dependency inject
 - Spring Boot 3.3.3
 
 **Compilation Commands:**
+
 ```bash
 # Using Maven wrapper (recommended)
 ./mvnw.cmd compile
@@ -44,6 +45,8 @@ This laboratory focuses on **component-based architecture**, **dependency inject
 # Run application
 ./mvnw.cmd spring-boot:run
 ```
+
+**NOTE:** The [introductory exercise to Spring handling and annotation-based configuration](https://github.com/ARSW-ECI/Spring_LightweightCont_Annotation-DI_Example) was done in the [LAB4-SpringBoot_REST_API_Blueprints](https://github.com/JAPV-X2612/LAB4-Spring_LightweightCont_Annotations) repository 
 
 ---
 
