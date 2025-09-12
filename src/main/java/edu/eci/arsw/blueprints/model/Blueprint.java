@@ -25,8 +25,33 @@ import lombok.Builder;
 public class Blueprint {
 
     private String author;
-    private List<Point> points;
     private String name;
+    private List<Point> points;
+
+    /**
+     * Constructs a Blueprint with the specified author, name, and points array.
+     *
+     * @param author the author of the blueprint
+     * @param name the name of the blueprint
+     * @param points array of points that define the blueprint design
+     */
+    public Blueprint(String author, String name, Point[] points) {
+        this.author = author;
+        this.name = name;
+        this.points = Arrays.asList(points);
+    }
+
+    /**
+     * Adds a point to the blueprint design.
+     *
+     * @param point the point to be added
+     */
+    public void addPoint(Point point) {
+        if (this.points == null) {
+            this.points = new ArrayList<>();
+        }
+        this.points.add(point);
+    }
 
     @Override
     public int hashCode() {

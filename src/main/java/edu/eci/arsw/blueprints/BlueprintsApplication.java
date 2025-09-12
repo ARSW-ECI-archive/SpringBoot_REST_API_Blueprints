@@ -46,7 +46,8 @@ public class BlueprintsApplication {
         Blueprint blueprint3 = new Blueprint("mary", "park_design", points3);
 
         // Register blueprints
-        System.out.println("===== Registering Blueprints =====");
+        System.out.println("\n\n\n===== Registering Blueprints =====");
+
         blueprintService.addNewBlueprint(blueprint1);
         System.out.println("Blueprint registered: " + blueprint1);
 
