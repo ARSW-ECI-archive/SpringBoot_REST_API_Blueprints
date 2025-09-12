@@ -2,8 +2,8 @@
 
 ## 👥 Team Members
 
-- **Jesús Alfonso Pinzón Vega** - [GitHub Profile](https://github.com/JAPV-X2612)
-- **David Felipe Velásquez Contreras** - [GitHub Profile](https://github.com/DavidVCAI)
+- [Jesús Alfonso Pinzón Vega](https://github.com/JAPV-X2612)
+- [David Felipe Velásquez Contreras](https://github.com/DavidVCAI)
 
 ---
 
@@ -29,7 +29,7 @@ This laboratory focuses on **component-based architecture**, **dependency inject
 ### 🔧 **Java & Maven Configuration**
 
 **System Requirements:**
-- Java 11 or higher
+- Java 8 or higher
 - Maven 3.6+
 - Spring Boot 3.3.3
 
@@ -69,13 +69,13 @@ The system follows a **layered architecture** with clear separation of concerns:
 └─────────────────┬───────────────┘
                   │ @Autowired
 ┌─────────────────▼───────────────┐
-│   BlueprintsPersistence         │
-│        (Interface)              │
+│      BlueprintsPersistence      │
+│           (Interface)           │
 └─────────────────┬───────────────┘
                   │
 ┌─────────────────▼───────────────┐
-│  InMemoryBlueprintPersistence   │
-│         (@Component)            │
+│   InMemoryBlueprintPersistence  │
+│          (@Component)           │
 │  - saveBlueprint()              │
 │  - getBlueprint()               │
 │  - getBlueprintsByAuthor()      │
