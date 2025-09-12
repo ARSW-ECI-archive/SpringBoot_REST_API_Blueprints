@@ -417,6 +417,474 @@ We also completed the test class and made some tests to be able to se using mvn 
 
 ---
 
+### 📋 **Point 4: Blueprint Filtering System**
+
+#### 🎯 **Objective**
+Implement a filtering system that processes blueprints before returning them to reduce their size by removing redundant data or subsampling points. The application should support injection of different filter implementations without using more than one at a time.
+
+#### 🔧 **Filter Implementations**
+
+**Filter Interface:**
+```java
+@FunctionalInterface
+public interface BlueprintFilter {
+    Blueprint filter(Blueprint blueprint);
+}
+```
+
+**A) Redundancy Filter:**
+```java
+@Component
+public class RedundancyBlueprintFilter implements BlueprintFilter {
+    @Override
+    public Blueprint filter(Blueprint blueprint) {
+        // Removes consecutive duplicate points
+        // Example: [P1, P1, P2, P3, P3, P4] → [P1, P2, P3, P4]
+    }
+}
+```
+
+**B) Subsampling Filter:**
+```java
+@Component
+@Primary
+public class SubsamplingBlueprintFilter implements BlueprintFilter {
+    @Override
+    public Blueprint filter(Blueprint blueprint) {
+        // Removes every other point in alternating pattern
+        // Example: [P1, P2, P3, P4, P5, P6] → [P1, P3, P5]
+    }
+}
+```
+
+#### 📊 **Filter Comparison**
+
+| **Filter Type** | **Strategy** | **Use Case** | **Reduction Rate** |
+|-----------------|--------------|--------------|-------------------|
+| **Redundancy** | Remove consecutive duplicates | Clean up redundant data | Variable (depends on duplicates) |
+| **Subsampling** | Keep every other point | Reduce resolution uniformly | ~50% reduction |
+
+#### 🔄 **Switching Between Filters**
+
+**Option 1: Using @Primary annotation**
+```java
+@Component
+@Primary  // ← Move this annotation to desired filter
+public class SubsamplingBlueprintFilter implements BlueprintFilter {
+    // Implementation...
+}
+```
+
+**Option 2: Using @Qualifier**
+```java
+@Autowired
+@Qualifier("redundancyBlueprintFilter")
+private BlueprintFilter blueprintFilter;
+```
+
+#### 📈 **Service Layer Integration**
+
+**Enhanced BlueprintsServices:**
+```java
+@Service
+public class BlueprintsServices {
+    
+    @Autowired
+    private BlueprintsPersistence blueprintsPersistence;
+    
+    @Autowired
+    private BlueprintFilter blueprintFilter; // Automatically injected
+    
+    public Blueprint getBlueprint(String author, String name) throws BlueprintNotFoundException {
+        Blueprint blueprint = blueprintsPersistence.getBlueprint(author, name);
+        return blueprintFilter.filter(blueprint); // Apply filtering
+    }
+    
+    // All query methods now apply filtering automatically
+}
+```
+
+#### 🧪 **Testing Filter Functionality**
+
+**Test Results with Subsampling Filter:**
+```
+=== Registering Blueprints ===
+Blueprint registered: house_design with 6 points
+Blueprint registered: office_design with 6 points
+Blueprint registered: park_design with 4 points
+
+=== Querying Specific Blueprints (Filtered) ===
+Blueprint found: house_design with 3 filtered points
+Filtered points: [Point(x=10, y=10), Point(x=20, y=20), Point(x=30, y=30)]
+
+=== Filter Information ===
+Current active filter: SubsamplingBlueprintFilter (@Primary)
+To switch to RedundancyBlueprintFilter, move @Primary annotation
+```
+
+<img src="assets/images/subsampling_filter_execution.png" alt="Subsampling Filter Execution" width="70%">
+
+**Test Results with Redundancy Filter:**
+```
+=== Querying Specific Blueprints (Filtered) ===
+Original points: [P(10,10), P(10,10), P(20,20), P(30,30), P(30,30), P(40,40)]
+Filtered points: [P(10,10), P(20,20), P(30,30), P(40,40)]
+Reduction: 6 → 4 points (33% reduction)
+```
+
+<img src="assets/images/redundancy_filter_execution.png" alt="Redundancy Filter Execution" width="70%">
+
+#### 🏗️ **Updated Architecture Diagram**
+
+```
+┌─────────────────────────────────────────────────┐
+│         BlueprintsApplication                   │
+│          (Spring Boot Main)                     │
+└─────────────────┬───────────────────────────────┘
+                  │
+┌─────────────────▼───────────────────────────────┐
+│         BlueprintsServices                      │
+│            (@Service)                           │
+│  - getBlueprint() + filtering                   │
+│  - getBlueprintsByAuthor() + filtering          │
+│  - getAllBlueprints() + filtering               │
+│  - addNewBlueprint()                            │
+└─────────────────┬─────────────────┬─────────────┘
+                  │ @Autowired      │ @Autowired
+┌─────────────────▼───────────────┐ │
+│    BlueprintsPersistence        │ │
+│        (Interface)              │ │
+└─────────────────┬───────────────┘ │
+                  │                 │
+┌─────────────────▼───────────────┐ │
+│  InMemoryBlueprintPersistence   │ │
+│         (@Component)            │ │
+└─────────────────────────────────┘ │
+                                    │
+                  ┌─────────────────▼───────────────┐
+                  │       BlueprintFilter           │
+                  │        (Interface)              │
+                  └─────────────────┬───────────────┘
+                                    │
+                  ┌─────────────────▼───────────────┐
+                  │  SubsamplingBlueprintFilter     │
+                  │    (@Component, @Primary)       │
+                  └─────────────────────────────────┘
+                  ┌─────────────────────────────────┐
+                  │  RedundancyBlueprintFilter      │
+                  │         (@Component)            │
+                  └─────────────────────────────────┘
+```
+
+#### 📝 **Implementation Details**
+
+**Filter Interface:**
+```java
+package edu.eci.arsw.blueprints.filters;
+
+import edu.eci.arsw.blueprints.model.Blueprint;
+
+/**
+ * Interface defining the contract for blueprint filtering operations.
+ */
+public interface BlueprintFilter {
+    Blueprint filter(Blueprint blueprint);
+}
+```
+
+**Redundancy Filter Implementation:**
+```java
+@Component
+public class RedundancyBlueprintFilter implements BlueprintFilter {
+    
+    @Override
+    public Blueprint filter(Blueprint blueprint) {
+        if (blueprint == null || blueprint.getPoints() == null || blueprint.getPoints().isEmpty()) {
+            return blueprint;
+        }
+
+        List<Point> originalPoints = blueprint.getPoints();
+        List<Point> filteredPoints = new ArrayList<>();
+
+        filteredPoints.add(originalPoints.get(0));
+
+        for (int i = 1; i < originalPoints.size(); i++) {
+            Point currentPoint = originalPoints.get(i);
+            Point previousPoint = originalPoints.get(i - 1);
+
+            if (!currentPoint.equals(previousPoint)) {
+                filteredPoints.add(currentPoint);
+            }
+        }
+
+        return Blueprint.builder()
+                .author(blueprint.getAuthor())
+                .name(blueprint.getName())
+                .points(filteredPoints)
+                .build();
+    }
+}
+```
+
+**Subsampling Filter Implementation:**
+```java
+@Component
+@Primary
+public class SubsamplingBlueprintFilter implements BlueprintFilter {
+    
+    @Override
+    public Blueprint filter(Blueprint blueprint) {
+        if (blueprint == null || blueprint.getPoints() == null || blueprint.getPoints().isEmpty()) {
+            return blueprint;
+        }
+
+        List<Point> originalPoints = blueprint.getPoints();
+        List<Point> filteredPoints = new ArrayList<>();
+
+        // Keep points at even indices (0, 2, 4, ...)
+        for (int i = 0; i < originalPoints.size(); i += 2) {
+            filteredPoints.add(originalPoints.get(i));
+        }
+
+        return Blueprint.builder()
+                .author(blueprint.getAuthor())
+                .name(blueprint.getName())
+                .points(filteredPoints)
+                .build();
+    }
+}
+```
+
+**Key Achievements:**
+- ✅ **Strategy Pattern Implementation**: Clean abstraction for different filtering algorithms
+- ✅ **Spring Dependency Injection**: Automatic filter selection and injection
+- ✅ **Configurable Filter Selection**: Easy switching between implementations using annotations
+- ✅ **Transparent Integration**: Filtering applied automatically to all query operations
+- ✅ **Performance Optimization**: Reduced blueprint sizes for better memory usage
+
+---
+
+### 📋 **Point 5: Comprehensive Filter Testing & Annotation Switching**
+
+#### 🎯 **Objective**
+Add comprehensive tests for each filter implementation and verify that the system correctly applies different filtering strategies by simply changing annotation positions (`@Primary`) without any other code modifications.
+
+#### 🧪 **Filter Unit Tests Implementation**
+
+**Test Structure:**
+```
+src/test/java/edu/eci/arsw/blueprints/test/
+├── persistence/impl/
+│   └── BlueprintFilterTest.java
+│   └── InMemoryPersistenceTest.java
+├── services/
+│   └── BlueprintsServicesFilterTest.java
+└── persistence/impl/
+    
+```
+
+#### 📋 **Individual Filter Tests**
+
+**Redundancy Filter Test Cases:**
+```java
+@Test
+public void testRedundancyFilterWithConsecutiveDuplicates() {
+    // Input:  [P(10,10), P(10,10), P(20,20), P(20,20), P(30,30)]
+    // Output: [P(10,10), P(20,20), P(30,30)]
+    
+    Blueprint filtered = redundancyFilter.filter(redundantBlueprint);
+    assertEquals(3, filtered.getPoints().size(), "Should remove consecutive duplicates");
+}
+
+@Test
+public void testRedundancyFilterWithAllDuplicates() {
+    // Input:  [P(10,10), P(10,10), P(10,10), P(10,10)]
+    // Output: [P(10,10)]
+    
+    assertEquals(1, filtered.getPoints().size(), "Should reduce to single point");
+}
+```
+
+**Subsampling Filter Test Cases:**
+```java
+@Test
+public void testSubsamplingFilterWithEvenNumberOfPoints() {
+    // Input:  [P(10,10), P(20,20), P(30,30), P(40,40), P(50,50), P(60,60)]
+    // Output: [P(10,10), P(30,30), P(50,50)] (indices 0, 2, 4)
+    
+    assertEquals(3, filtered.getPoints().size(), "Should keep every other point");
+}
+
+@Test
+public void testSubsamplingFilterWithOddNumberOfPoints() {
+    // Input:  [P(10,10), P(20,20), P(30,30), P(40,40), P(50,50)]
+    // Output: [P(10,10), P(30,30), P(50,50)] (indices 0, 2, 4)
+    
+    assertEquals(3, filtered.getPoints().size(), "Should keep 3 points from 5");
+}
+```
+
+#### 🔄 **Annotation Switching Tests**
+
+**Step 1: Test with Subsampling Filter (Default)**
+```java
+@Component
+@Primary  // ← Currently active
+public class SubsamplingBlueprintFilter implements BlueprintFilter {
+    // Implementation...
+}
+
+@Component
+public class RedundancyBlueprintFilter implements BlueprintFilter {
+    // Implementation...
+}
+```
+
+**Test Results:**
+```
+=== Testing with Subsampling Filter ===
+Original blueprint: house_design with 6 points
+Filtered blueprint: house_design with 3 points
+Points: [Point(x=10, y=10), Point(x=20, y=20), Point(x=30, y=30)]
+
+mvn test
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+```
+
+**Step 2: Switch to Redundancy Filter**
+```java
+@Component
+public class SubsamplingBlueprintFilter implements BlueprintFilter {
+    // Implementation...
+}
+
+@Component
+@Primary  // ← Moved @Primary here
+public class RedundancyBlueprintFilter implements BlueprintFilter {
+    // Implementation...
+}
+```
+
+**Test Results:**
+```
+=== Testing with Redundancy Filter ===
+Original blueprint: house_design with 6 points (with duplicates)
+Filtered blueprint: house_design with 4 points
+Points: [Point(x=10, y=10), Point(x=20, y=20), Point(x=30, y=30), Point(x=40, y=40)]
+
+mvn test
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+```
+
+#### 📊 **Integration Tests with BlueprintsServices**
+
+**Service Layer Filter Integration:**
+```java
+@Test
+public void testServiceFilterSwitching() throws BlueprintNotFoundException {
+    // Test with redundancy filter first
+    blueprintsServices.setBlueprintFilter(redundancyFilter);
+    Blueprint redundancyResult = blueprintsServices.getBlueprint("john", "test_design");
+    
+    // Switch to subsampling filter
+    blueprintsServices.setBlueprintFilter(subsamplingFilter);
+    Blueprint subsamplingResult = blueprintsServices.getBlueprint("john", "test_design");
+    
+    // Verify different results
+    assertNotEquals(redundancyResult.getPoints().size(), subsamplingResult.getPoints().size());
+    assertEquals(4, redundancyResult.getPoints().size(), "Redundancy filter result");
+    assertEquals(3, subsamplingResult.getPoints().size(), "Subsampling filter result");
+}
+```
+
+#### 🎯 **Comprehensive Test Coverage**
+
+**Test Categories Implemented:**
+
+1. **Unit Tests for Individual Filters:**
+   - ✅ Normal cases with various point configurations
+   - ✅ Edge cases (empty blueprints, single points, null inputs)
+   - ✅ Consecutive duplicate handling (redundancy filter)
+   - ✅ Alternating point selection (subsampling filter)
+
+2. **Integration Tests with Services:**
+   - ✅ Service-level filtering application
+   - ✅ Filter switching verification
+   - ✅ Multiple blueprint filtering
+   - ✅ Author-based filtering with filters applied
+
+3. **Annotation-Based Configuration Tests:**
+   - ✅ `@Primary` annotation switching
+   - ✅ Automatic filter injection verification
+   - ✅ Spring context filter resolution
+
+#### 🔬 **Test Execution Results**
+
+**Complete Test Suite:**
+
+<img src="assets/images/complete_filter_test_suite.png" alt="Complete Filter Test Suite Results" width="70%">
+
+#### 📋 **Filter Behavior Verification**
+
+**Test Data Setup:**
+```java
+// Blueprint with consecutive duplicates and enough points for subsampling
+Point[] testPoints = {
+    new Point(10, 10), new Point(10, 10), new Point(20, 20),  // Consecutive duplicates
+    new Point(30, 30), new Point(30, 30), new Point(40, 40)   // More consecutive duplicates
+};
+Blueprint testBlueprint = new Blueprint("john", "test_design", testPoints);
+```
+
+**Filter Comparison Results:**
+
+| **Original Points** | **Redundancy Filter** | **Subsampling Filter** |
+|-------------------|---------------------|----------------------|
+| 6 points (with duplicates) | 4 points (no consecutive duplicates) | 3 points (every other point) |
+| `[P(10,10), P(10,10), P(20,20), P(30,30), P(30,30), P(40,40)]` | `[P(10,10), P(20,20), P(30,30), P(40,40)]` | `[P(10,10), P(20,20), P(30,30)]` |
+
+#### 🔄 **Demonstration of Annotation Switching**
+
+**Before: Subsampling Active**
+```java
+@Component
+@Primary
+public class SubsamplingBlueprintFilter implements BlueprintFilter {
+    // Active implementation
+}
+```
+
+**Application Output:**
+```
+Blueprint found: house_design with 3 filtered points
+Filter type: Subsampling (every other point)
+```
+
+**After: Switch to Redundancy**
+```java
+@Component
+@Primary  // ← Moved here
+public class RedundancyBlueprintFilter implements BlueprintFilter {
+    // Now active implementation
+}
+```
+
+**Application Output:**
+```
+Blueprint found: house_design with 4 filtered points  
+Filter type: Redundancy (consecutive duplicates removed)
+```
+
+**Key Achievements:**
+- ✅ **Comprehensive Unit Testing**: All filter implementations thoroughly tested
+- ✅ **Integration Testing**: Service layer properly applies filtering
+- ✅ **Annotation-Based Switching**: Verified filter selection through `@Primary` annotation
+- ✅ **Edge Case Coverage**: Null handling, empty blueprints, and single points tested
+- ✅ **Behavior Verification**: Different filtering strategies produce expected results
+- ✅ **Spring Configuration Testing**: Dependency injection working correctly with filters
+
+---
+
 ## 🚀 **Key Technical Achievements**
 
 ### ✅ **Spring Framework Integration**

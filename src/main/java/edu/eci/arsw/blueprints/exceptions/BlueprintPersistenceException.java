@@ -1,4 +1,4 @@
-package edu.eci.arsw.blueprints.persistence;
+package edu.eci.arsw.blueprints.exceptions;
 
 /**
  * Exception thrown when a persistence operation fails.

@@ -1,4 +1,4 @@
-package edu.eci.arsw.blueprints.persistence;
+package edu.eci.arsw.blueprints.exceptions;
 
 /**
  * Exception thrown when a requested blueprint is not found in the persistence layer.
