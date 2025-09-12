@@ -4,39 +4,47 @@ import edu.eci.arsw.blueprints.model.Blueprint;
 import java.util.Set;
 
 /**
+ * Interface defining the contract for blueprint persistence operations.
+ * This interface provides abstraction for different persistence implementations,
+ * allowing the system to work with various storage mechanisms.
  *
- * @author hcadavid
+ * @author Jesús Pinzón & David Velásquez
+ * @version 1.0
+ * @since 2025-09-12
  */
 public interface BlueprintsPersistence {
 
     /**
-     * 
-     * @param bp the new blueprint
-     * @throws BlueprintPersistenceException if a blueprint with the same name already exists, or any other low-level persistence error occurs.
+     * Saves a new blueprint to the persistence layer.
+     *
+     * @param blueprint the blueprint to be saved
+     * @throws BlueprintPersistenceException if a blueprint with the same name and author already exists,
+     *                                       or any other low-level persistence error occurs
      */
-    public void saveBlueprint(Blueprint bp) throws BlueprintPersistenceException;
+    public void saveBlueprint(Blueprint blueprint) throws BlueprintPersistenceException;
 
     /**
-     * 
-     * @param author     blueprint's author
-     * @param bprintname blueprint's author
-     * @return the blueprint of the given name and author
-     * @throws BlueprintNotFoundException if there is no such blueprint
+     * Retrieves a specific blueprint by its author and name.
+     *
+     * @param author the blueprint's author
+     * @param blueprintName the blueprint's name
+     * @return the blueprint matching the specified author and name
+     * @throws BlueprintNotFoundException if no blueprint is found with the given parameters
      */
-    public Blueprint getBlueprint(String author, String bprintname) throws BlueprintNotFoundException;
+    public Blueprint getBlueprint(String author, String blueprintName) throws BlueprintNotFoundException;
 
     /**
-     * 
-     * @return all blueprints
+     * Retrieves all blueprints stored in the persistence layer.
+     * @return a set containing all blueprints
      */
     public Set<Blueprint> getAllBlueprints();
 
     /**
-     * 
-     * @param author blueprint's author
-     * @return all the blueprints of the given author
-     * @throws BlueprintNotFoundException if the given author doesn't exist
+     * Retrieves all blueprints created by a specific author.
+     *
+     * @param author the blueprint author to search for
+     * @return a set containing all blueprints by the specified author
+     * @throws BlueprintNotFoundException if no blueprints are found for the given author
      */
     public Set<Blueprint> getBlueprintsByAuthor(String author) throws BlueprintNotFoundException;
-
 }
