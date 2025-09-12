@@ -384,34 +384,36 @@ java -cp target/classes edu.eci.arsw.blueprints.BlueprintsApplication
 
 ### 📊 **Expected Output**
 ```
-=== Registering blueprints ===
-Blueprint registered: Blueprint{author=john, name=house_design}
-Blueprint registered: Blueprint{author=john, name=office_design}
-Blueprint registered: Blueprint{author=mary, name=park_design}
+=== Registering Blueprints ===
+Blueprint registered: Blueprint(author=john, name=house_design, points=[Point(x=10, y=10), Point(x=20, y=20), Point(x=30, y=30)])
+Blueprint registered: Blueprint(author=john, name=office_design, points=[Point(x=5, y=5), Point(x=15, y=15), Point(x=25, y=25)])
+Blueprint registered: Blueprint(author=mary, name=park_design, points=[Point(x=100, y=100), Point(x=200, y=200)])
 
-=== Querying specific blueprints ===
-Blueprint found: Blueprint{author=john, name=house_design} with 3 points
+=== Querying Specific Blueprints ===
+Blueprint found: Blueprint(author=john, name=house_design, points=[Point(x=10, y=10), Point(x=20, y=20), Point(x=30, y=30)]) with 3 points
 
-=== Querying blueprints by author ===
+=== Querying Blueprints by Author ===
 John's blueprints (2 total):
-  - Blueprint{author=john, name=house_design} with 3 points
-  - Blueprint{author=john, name=office_design} with 3 points
+  - Blueprint(author=john, name=house_design, points=[Point(x=10, y=10), Point(x=20, y=20), Point(x=30, y=30)]) with 3 points
+  - Blueprint(author=john, name=office_design, points=[Point(x=5, y=5), Point(x=15, y=15), Point(x=25, y=25)]) with 3 points
 
-=== Querying all blueprints ===
+=== Querying All Blueprints ===
 Total blueprints: 4
-  - Blueprint{author=john, name=house_design} (author: john)
-  - Blueprint{author=john, name=office_design} (author: john)
-  - Blueprint{author=mary, name=park_design} (author: mary)
-  - Blueprint{author=_authorname_, name=_bpname_ } (author: _authorname_)
+  - Blueprint(author=mary, name=park_design, points=[Point(x=100, y=100), Point(x=200, y=200)]) (author: mary)
+  - Blueprint(author=_authorname_, name=_bpname_, points=[Point(x=140, y=140), Point(x=115, y=115)]) (author: _authorname_)
+  - Blueprint(author=john, name=house_design, points=[Point(x=10, y=10), Point(x=20, y=20), Point(x=30, y=30)]) (author: john)
+  - Blueprint(author=john, name=office_design, points=[Point(x=5, y=5), Point(x=15, y=15), Point(x=25, y=25)]) (author: john)
+
+=== Testing Exception Handling ===
+Exception caught correctly: Blueprint not found: unknown/unknown_design
 ```
 It was excecuted using mvn spring-boot-run and this was shown:
 
-![alt text](assets/images/final_excecution_springboot.png)
+<img src="assets/images/final_springboot_execution.png" alt="Final SpringBoot Execution" width="80%">
 
 We also completed the test class and made some tests to be able to se using mvn test that everything was fine:
 
-![alt text](assets/images/final_execution_test.png)
-
+<img src="assets/images/springboot_tests.png" alt="SpringBoot Tests" width="80%">
 
 ---
 
