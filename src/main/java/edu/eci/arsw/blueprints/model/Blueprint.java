@@ -1,4 +1,3 @@
-
 package edu.eci.arsw.blueprints.model;
 
 import java.util.ArrayList;
@@ -10,15 +9,13 @@ import java.util.Objects;
 public class Blueprint {
 
     private String author=null;
-    
     private List<Point> points=null;
-    
     private String name=null;
             
-    public Blueprint(String author,String name,Point[] pnts){
+    public Blueprint(String author, String name, Point[] points){
         this.author=author;
         this.name=name;
-        points=Arrays.asList(pnts);
+        points=Arrays.asList(points);
     }
          
     public Blueprint(String author, String name){
@@ -85,7 +82,4 @@ public class Blueprint {
         
         return true;
     }
-    
-    
-    
 }
