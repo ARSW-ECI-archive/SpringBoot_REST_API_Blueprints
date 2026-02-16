@@ -1,43 +1,48 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package edu.eci.arsw.blueprints.model;
 
+import java.util.Objects;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+
 /**
+ * Represents a geometric point with x and y coordinates in a 2D plane.
+ * This class is used to define the geometric structure of blueprint designs.
  *
- * @author hcadavid
+ * @author Jesús Pinzón & David Velásquez
+ * @version 1.0
+ * @since 2025-09-12
  */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Point {
-   
+
     private int x;
     private int y;
 
-    public Point(int x, int y) {
-        this.x = x;
-        this.y = y;
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        Point point = (Point) obj;
+        return x == point.x && y == point.y;
     }
 
-    public Point() {
-    }    
-    
-    public int getX() {
-        return x;
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y);
     }
 
-    public void setX(int x) {
-        this.x = x;
+    @Override
+    public String toString() {
+        return "Point{" + "x=" + x + ", y=" + y + '}';
     }
-
-    public int getY() {
-        return y;
-    }
-
-    public void setY(int y) {
-        this.y = y;
-    }
-    
-    
-    
 }
